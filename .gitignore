@@ -1,0 +1,25 @@
+# Build output
+target/
+*.class
+
+# Logs, reports, screenshots (generated per-run, not source)
+target/logs/
+target/extent-reports/
+target/screenshots/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env files with local secrets (never commit real credentials)
+.env
+*.local.properties

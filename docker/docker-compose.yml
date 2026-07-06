@@ -1,0 +1,56 @@
+version: "3.8"
+
+# Spins up a Selenium Grid (hub + Chrome/Firefox nodes) so the suite can run
+# with remote.grid.enabled=true instead of driving a local browser.
+# Usage:
+#   docker compose -f docker/docker-compose.yml up -d
+#   mvn test -Dremote.grid.enabled=true
+#   docker compose -f docker/docker-compose.yml down
+
+services:
+  selenium-hub:
+    image: selenium/hub:4.21.0
+    container_name: selenium-hub
+    ports:
+      - "4442:4442"
+      - "4443:4443"
+      - "4444:4444"
+
+  chrome-node:
+    image: selenium/node-chrome:4.21.0
+    container_name: chrome-node
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_MAX_SESSIONS=3
+    deploy:
+      replicas: 2
+
+  firefox-node:
+    image: selenium/node-firefox:4.21.0
+    container_name: firefox-node
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_MAX_SESSIONS=3
+
+  # Live view of what the Grid is doing at http://localhost:7900 (password: secret)
+  selenium-grid-console:
+    image: selenium/node-chrome:4.21.0
+    ports:
+      - "7900:7900"
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_VNC_NO_PASSWORD=1
